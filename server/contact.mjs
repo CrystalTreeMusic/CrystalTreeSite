@@ -2,7 +2,7 @@
 // Settings live in your host's "Environment variables", never in the website's files:
 //   RESEND_API_KEY   the key from resend.com
 //   BOOKING_EMAIL    where inquiries should arrive
-//   FROM_EMAIL       optional, e.g. "Crystal Tree <website@your-domain.com>" once your domain is verified in Resend
+//   FROM_EMAIL       optional, e.g. "Crystal Tree <website@crystaltreemusic.com>" once your domain is verified in Resend
 const LIMITS = { type: 60, name: 100, email: 200, organization: 150, date: 10, location: 150, budget: 80, message: 4000 };
 const hits = new Map(); // a light brake per server instance: 5 messages in 10 minutes per visitor
 const reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
