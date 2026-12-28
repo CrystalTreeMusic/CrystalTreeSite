@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://crystaltreemusic.com/sitemap.xml
