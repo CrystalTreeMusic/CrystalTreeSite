@@ -103,15 +103,19 @@ function pick(r, user) {
 {
   const M = S.merch, box = $('#merch'), items = (M.products || []).filter(p => p && p.name);
   if (!M.open || !items.length) { M.open = false; box.append(el('div', { class: 'soon' }, el('h1', { tabindex: -1 }, M.soonTitle), el('p', {}, M.soonText))); }
-  else box.append(el('h1', { tabindex: -1 }, 'Merch'), el('ul', { class: 'goods' }, items.map((p, n) => {
+  else box.append(el('h1', { tabindex: -1 }, 'Merch'), el('ul', { class: `goods n${Math.min(items.length, 3)}` }, items.map((p, n) => {
     // two ways to sell: "link" opens the product's own page (Printful), or "sizes" with one checkout link each (Shopify)
     const sizes = !p.link && p.sizes?.length ? p.sizes : null, can = s => s.stock > 0 && !!web(s.buy); let sel = sizes?.find(can);
     const buy = el('a', { class: 'buy', target: '_blank', rel: 'noopener' }), say = () => { const to = p.soldOut ? '' : sizes ? sel && sel.buy : web(p.link); if (to) { buy.href = to; buy.textContent = sizes ? 'Buy at secure checkout' : 'Choose options and buy'; buy.removeAttribute('aria-disabled'); } else { buy.removeAttribute('href'); buy.textContent = 'Sold out'; buy.setAttribute('aria-disabled', 'true'); } }; say();
-    const pics = p.images || [], strip = el('div', { tabindex: pics.length > 1 ? 0 : null, 'aria-label': `Photos of ${p.name}`, role: 'group' }, pics.map((s, i) => el('img', { src: s, alt: `${p.name}, photo ${i + 1}`, loading: 'lazy' }))), nudge = d => () => strip.scrollBy({ left: d * strip.clientWidth, behavior: Kit.reduce.matches ? 'auto' : 'smooth' });
-    return el('li', {}, pics.length > 0 && el('div', { class: 'pics' }, strip, pics.length > 1 && [el('button', { class: 'prev', type: 'button', 'aria-label': 'Previous photo', onclick: nudge(-1) }, '\u2039'), el('button', { class: 'next', type: 'button', 'aria-label': 'Next photo', onclick: nudge(1) }, '\u203a')]),
-      el('h2', {}, p.name), el('p', { class: 'row' }, el('span', {}, [p.kind, p.limited].filter(Boolean).join(', ')), p.price > 0 && el('span', {}, `${M.currency}${p.price}`)), p.note && el('p', {}, p.note),
-      sizes && el('fieldset', { class: 'sizes' }, el('legend', { class: 'vh' }, `Size for ${p.name}`), sizes.map(s => { const i = el('input', { type: 'radio', name: 'size-' + n, value: s.label, disabled: !can(s), onchange: () => { sel = s; say(); } }); if (s === sel) i.checked = true; return el('label', {}, i, s.label); })), buy);
-  })), web(M.shop) && el('p', { class: 'whole' }, ext('See the whole shop', M.shop)));
+    // a photo is a file name, or { file, label } when it shows a particular color or side
+    const pics = (p.images || []).map(s => typeof s === 'string' ? { file: s } : s).filter(s => s?.file), strip = el('div', { class: 'strip' }, pics.map((s, i) => el('img', { src: s.file, alt: `${p.name}, ${s.label || `photo ${i + 1}`}`, width: 900, height: 900, loading: 'lazy' })));
+    const thumbs = pics.length > 1 && pics.map((s, i) => el('button', { type: 'button', 'aria-label': `${p.name}: show ${s.label || `photo ${i + 1}`}`, onclick: () => strip.scrollTo({ left: i * strip.clientWidth, behavior: Kit.reduce.matches ? 'auto' : 'smooth' }) }, el('img', { src: s.file, alt: '', width: 900, height: 900, loading: 'lazy' }))), tag = pics.some(s => s.label) && el('p', { class: 'tag', 'aria-hidden': 'true' });
+    const mark = () => { const i = Math.min(pics.length - 1, Math.round(strip.scrollLeft / (strip.clientWidth || 1))); thumbs && thumbs.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); if (tag) tag.textContent = pics[i].label || ''; }; if (pics.length) { strip.addEventListener('scroll', mark, { passive: true }); mark(); }
+    const cost = v => M.currency + (Number.isInteger(v) ? v : v.toFixed(2));
+    return el('li', {}, pics.length > 0 && el('div', { class: 'pics' }, strip, thumbs && el('div', { class: 'thumbs' }, thumbs), tag),
+      el('div', { class: 'about' }, el('h2', {}, p.name), el('p', { class: 'row' }, el('span', {}, [p.kind, p.limited].filter(Boolean).join(', ')), p.price > 0 && el('span', {}, `${p.from ? 'From ' : ''}${cost(p.price)}`)), p.note && el('p', {}, p.note),
+      sizes && el('fieldset', { class: 'sizes' }, el('legend', { class: 'vh' }, `Size for ${p.name}`), sizes.map(s => { const i = el('input', { type: 'radio', name: 'size-' + n, value: s.label, disabled: !can(s), onchange: () => { sel = s; say(); } }); if (s === sel) i.checked = true; return el('label', {}, i, s.label); })), buy));
+  })), M.note && el('p', { class: 'terms' }, M.note), web(M.shop) && el('p', { class: 'whole' }, ext('See the whole shop', M.shop)));
 }
 
 // ------------------------------------------------------------------ contact

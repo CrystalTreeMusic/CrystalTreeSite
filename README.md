@@ -53,7 +53,7 @@ Your Merch page is the shop window. Printful prints each order, ships it, takes 
 2. Add your products to it, set your prices, and order one sample of each before you sell it.
 3. Open **Billing**, then **Quick Stores**, then **Set up payouts**, and fill in the tax and bank details. Printful pays once a month, when you have earned at least $25.
 4. Open each product in your Quick Store as a customer would, and copy the address from the browser. That is the product's `link`.
-5. Save the product photos in `images/merch`. Portrait photos, 4:5, look best.
+5. Save the product photos in `images/merch`. Square photos look best, and photos with a transparent background sit directly on the paper.
 6. In `content.js`, set `open: true`, put your Quick Store address in `shop`, and fill in `products`:
 
 ```js
@@ -63,12 +63,17 @@ products: [
     kind: "T-shirt",
     price: 35,
     note: "Heavy cotton, printed to order.",
-    images: ["images/merch/shirt-front.jpg", "images/merch/shirt-back.jpg"],
+    images: [
+      { file: "images/merch/shirt-cream.webp", label: "Cream" },
+      { file: "images/merch/shirt-black.webp", label: "Black" },
+    ],
     link: "PASTE THE PRODUCT'S ADDRESS",
     soldOut: false,
   },
 ],
 ```
+
+The label is the color or side the photo shows. If some sizes cost more, put the lowest price and add `from: true`, and your site shows "From $35".
 
 The price on your site is only what you type there, so change it in both places. Set `soldOut: true` to stop selling something without deleting it.
 

@@ -158,24 +158,62 @@ window.SITE = {
      Each product's "link" is its page in your Printful Quick Store, where people
      choose a size and pay. Printful prints it, ships it and pays you.          */
   merch: {
-    open: false,
-    soonTitle: "Coming soon",
+    open: true,
+    soonTitle: "Coming soon",                         // shown when open is false
     soonText: "Shirts, hoodies, hats, stickers, art prints and limited editions.",
-    shop: "",                                         // your Quick Store address, for a "See the whole shop" link
+    shop: "https://crystaltreemusic.printful.me/",    // your Quick Store address, for the "See the whole shop" link
+    note: "Made to order and shipped by Printful, to US addresses only.",
     currency: "$",
     products: [
-      /*
       {
-        name: "Product name",
-        kind: "T-shirt",
-        price: 0,
-        limited: "",                                 // for example "Edition of 100", or ""
-        note: "Fabric, print and fit in one line.",
-        images: ["images/merch/front.jpg", "images/merch/back.jpg"],
-        link: "https://PASTE-THE-PRODUCT-LINK",
+        name: "Crystal Tree Wind Jacket",
+        kind: "Champion, S to 2XL",
+        price: 56.50,
+        from: true,                                   // shows "From $56.50", because 2XL costs more
+        note: "Packable half-zip that resists wind and rain, with a hood and a front pocket. Emblem embroidered on the chest.",
+        images: [
+          { file: "images/merch/jacket.webp",      label: "Black" },
+          { file: "images/merch/jacket-back.webp", label: "Black, back" },
+          { file: "images/merch/jacket-worn.webp", label: "Black, worn" },
+        ],
+        link: "https://crystaltreemusic.printful.me/product/crystal-tree-wind-jacket-champion",
         soldOut: false,
       },
-      */
+      {
+        name: "Five Panel Cap",
+        kind: "One size",
+        price: 27.50,
+        note: "Cotton with a low profile and a nylon strap clip. Emblem on the front, Crystal Tree lettering on the back.",
+        images: [
+          { file: "images/merch/cap-khaki.webp",      label: "Khaki" },
+          { file: "images/merch/cap-khaki-back.webp", label: "Khaki, back" },
+          { file: "images/merch/cap-olive.webp",      label: "Olive" },
+          { file: "images/merch/cap-camo.webp",       label: "Green Tiger Camo" },
+          { file: "images/merch/cap-grey.webp",       label: "Grey" },
+          { file: "images/merch/cap-black.webp",      label: "Black" },
+        ],
+        link: "https://crystaltreemusic.printful.me/product/five-panel-cap",
+        soldOut: false,
+      },
+      {
+        name: "Drop-Shoulder T-Shirt",
+        kind: "Unisex, S to 2XL",
+        price: 27,
+        from: true,                                   // 2XL costs more
+        note: "Heavyweight garment-dyed cotton with a loose, boxy fit. Emblem on the chest.",
+        images: [
+          { file: "images/merch/tee-cream.webp",   label: "Cream" },
+          { file: "images/merch/tee-oatmeal.webp", label: "Oatmeal" },
+          { file: "images/merch/tee-mocha.webp",   label: "Mocha" },
+          { file: "images/merch/tee-shadow.webp",  label: "Shadow" },
+          { file: "images/merch/tee-black.webp",   label: "Black" },
+        ],
+        link: "https://crystaltreemusic.printful.me/product/unisex-garment-dyed-drop-shoulder-t-shirt",
+        soldOut: false,
+      },
+      /* To add another, copy one of the blocks above, from { to }, and change it.
+         Photos can be plain file names too: images: ["images/merch/front.jpg"],
+         limited: "Edition of 100" adds a line for limited runs. */
     ],
   },
 
