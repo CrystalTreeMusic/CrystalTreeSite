@@ -22,12 +22,13 @@ function show(v, from, first) {
   Plate.go(VIEWS[v][0], from, first); emboss(); if (was === 'music') Player.stop(); if (v === 'home') night(false);
   if (!first) setTimeout(() => $(`#v-${v} h1`)?.focus({ preventScroll: true }), 80);
 }
-document.addEventListener('click', e => { const a = e.target.closest('a[data-go]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); const r = a.getBoundingClientRect(), v = a.dataset.go; if (v !== view) history.pushState(null, '', href(v)); show(v, { x: (r.x + r.width / 2) / innerWidth, y: (r.y + r.height / 2) / innerHeight }); });
+document.addEventListener('click', e => { const a = e.target.closest('a[data-go]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); const r = a.getBoundingClientRect(), v = a.dataset.go; if (v !== view) history.pushState(null, '', href(v)); show(v, { x: (r.x + r.width / 2) / innerWidth, y: (r.y + r.height / 2) / Kit.H }); });
 addEventListener('popstate', () => show(here(), { x: .5, y: .4 })); addEventListener('hashchange', () => show(here(), { x: .5, y: .4 }));
 addEventListener('keydown', e => { if (e.key === 'Escape' && view !== 'home' && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) { history.pushState(null, '', href('home')); show('home', { x: .5, y: .4 }); } });
 addEventListener('resize', () => { clearTimeout(show.t); show.t = setTimeout(emboss, 200); });
+if (window.ResizeObserver) new ResizeObserver(() => { const h = Kit.H; if (Kit.measure() !== h) dispatchEvent(new Event('resize')); }).observe($('#glow'));
 const eb = $('.day .emblem'), night = on => { eb.setAttribute('aria-pressed', on); eb.setAttribute('aria-label', on ? 'Turn the plate back to day' : 'Turn the plate to night'); };
-eb.addEventListener('click', () => { const r = eb.getBoundingClientRect(); night(Plate.toggleNight({ x: (r.x + r.width / 2) / innerWidth, y: (r.y + r.height * .55) / innerHeight })); });
+eb.addEventListener('click', () => { const r = eb.getBoundingClientRect(); night(Plate.toggleNight({ x: (r.x + r.width / 2) / innerWidth, y: (r.y + r.height * .55) / Kit.H })); });
 
 // ------------------------------------------------------------------ shapes pressed into the paper
 function emboss() {

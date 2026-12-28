@@ -40,7 +40,7 @@ Replace `press/crystal-tree-epk.pdf` with your new PDF, keeping the name. To hid
 ### Artwork and logo
 
 - The homepage engraving is drawn live by `js/plate.js` from your logo's own outlines, which are stored in `js/logo.js`. There is no background image to replace.
-- `images/plate.webp` and `images/plate-m.webp` are the still versions, for devices that can't draw it.
+- `images/still-*.webp` are still versions for devices that can't draw it, one for each screen shape.
 - `images/share.jpg` (1200 × 630) appears when someone shares your link.
 
 ## Opening the store

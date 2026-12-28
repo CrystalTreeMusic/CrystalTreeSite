@@ -76,7 +76,7 @@ function cluster(x, y, S, n, tilt, g, tint) { const C = []; for (let i = 0; i < 
 // ---------------------------------------------------------------- plate
 let W = 1600, H = 1000, E = null, labels = [];
 function plate(w, h) {
-  seed = 11; nv = ni = 0; H = 1000; W = 1000 * w / h; const port = W < 1240, hw = W / 2;
+  seed = 11; nv = ni = 0; H = 1000; W = 1000 * w / h; const port = innerWidth / innerHeight < 1.24, hw = W / 2;
   const ew = port ? min(W * .84, 440) : min(640, W * .46), ek = ew / 1000, eh = CT.emblemBox[1] * ek, ey = port ? 225 : 158, gy = ey + eh * (port ? .90 : .895); E = { w: ew, h: eh, y: ey, gy, port };
   const tipY = ey + eh, edge = x => abs(x) / hw;
 
@@ -134,7 +134,7 @@ function plate(w, h) {
 
   // leader lines to the annotations
   labels = []; const fs = port ? 0 : 1; if (!port) { const lx = min(hw - 30 - 118 / (h / 1000), ew * .5 + 250), S = (u, v) => [(u - .5) * ew, ey + v * eh]; const spec = [['home', -1, .10, S(.336, .035)], ['music', -1, .335, S(.112, .478)], ['merch', 1, .10, S(.664, .035)], ['contact', 1, .335, S(.888, .478)]];
-    for (const [id, s, v, tg] of spec) { const y = ey + eh * v, x0 = s * lx; labels.push({ id, s, x: x0, y }); const P = [[x0 - s * 6, y], [tg[0] + s * 54, y], [tg[0] + s * 9, tg[1] + (y < tg[1] ? -1 : 1) * 0]]; stroke([P[0], [mix(P[0][0], P[1][0], .5), y], P[1]], { w: .5, g0: .5, g1: .56 }); stroke([P[1], P[2]], { w: .5, g0: .56, g1: .6 }); const c = []; for (let i = 0; i <= 14; i++) c.push([tg[0] + s * 5 + cos(i / 14 * 2 * PI) * 3.2, tg[1] + sin(i / 14 * 2 * PI) * 3.2]); stroke(c, { w: .5, g0: .6 }); } }
+    for (const [id, s, v, tg] of spec) { const y = ey + eh * v, x0 = s * lx; labels.push({ id, s, x: x0, y }); if (Kit.q.has('plain')) continue; const P = [[x0 - s * 6, y], [tg[0] + s * 54, y], [tg[0] + s * 9, tg[1] + (y < tg[1] ? -1 : 1) * 0]]; stroke([P[0], [mix(P[0][0], P[1][0], .5), y], P[1]], { w: .5, g0: .5, g1: .56 }); stroke([P[1], P[2]], { w: .5, g0: .56, g1: .6 }); const c = []; for (let i = 0; i <= 14; i++) c.push([tg[0] + s * 5 + cos(i / 14 * 2 * PI) * 3.2, tg[1] + sin(i / 14 * 2 * PI) * 3.2]); stroke(c, { w: .5, g0: .6 }); } }
 
   // ------------------------------------------------ seen only at night
   hidStart = ni; const kx = 0, ky = ey + eh * (936 / 2388);
@@ -199,9 +199,9 @@ const night = $('.day').cloneNode(true); night.className = 'layer night'; night.
 for (const s of document.querySelectorAll('.rule')) { const p = CT.pieces[8].map(([x, y]) => `${((x - 546) * .33 + 172).toFixed(1)},${((y - 377) * .09).toFixed(1)}`).join(' '), q = CT.pieces[7].map(([x, y]) => `${((x - 451) * .33 + 158).toFixed(1)},${((y - 377) * .09).toFixed(1)}`).join(' '); s.innerHTML = `<polygon points="${p}"/><polygon points="${q}"/>`; }
 
 function layout() {
-  const w = innerWidth, h = innerHeight, dpr = min(devicePixelRatio || 1, 2, sqrt(9e6 / (w * h))) * Kit.scale; pw = cv.width = Math.round(w * dpr); ph = cv.height = Math.round(h * dpr); plate(w, h);
+  const w = innerWidth, h = Kit.measure(), dpr = min(devicePixelRatio || 1, 2, sqrt(9e6 / (w * h))) * Kit.scale; pw = cv.width = Math.round(w * dpr); ph = cv.height = Math.round(h * dpr); plate(w, h);
   const s = h / 1000; for (const L of document.querySelectorAll('.layer')) { const wd = L.querySelector('.word'), em = L.querySelector('.emblem'); const ww = E.port ? min(210, w * .5) : cl(218 * s, 150, 300); wd.style.cssText = `width:${ww}px;top:${E.port ? h * .088 : 40 * s}px`; em.style.cssText = `left:${w / 2 - E.w * s / 2}px;top:${E.y * s}px;width:${E.w * s}px;height:${E.h * s}px`;
-    L.querySelectorAll('nav a').forEach((a, i) => { if (E.port) { const k = [.125, .375, .625, .875][i]; a.style.cssText = `left:${k * 100}%;translate:-50% 0;bottom:max(18px,env(safe-area-inset-bottom))`; } else { const l = labels[i], x = w / 2 + l.x * s; a.style.cssText = l.s < 0 ? `right:${w - x + 2}px;top:${l.y * s - 23}px` : `left:${x + 2}px;top:${l.y * s - 23}px`; } }); }
+    L.querySelectorAll('nav a').forEach((a, i) => { if (E.port) { const k = [.125, .375, .625, .875][i]; a.style.cssText = `left:${k * 100}%;translate:-50% 0;bottom:calc(var(--badge,0px) + max(18px,env(safe-area-inset-bottom)))`; } else { const l = labels[i], x = w / 2 + l.x * s; a.style.cssText = l.s < 0 ? `right:${w - x + 2}px;top:${l.y * s - 23}px` : `left:${x + 2}px;top:${l.y * s - 23}px`; } }); }
   if (!gl) return;
   gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, vb.subarray(0, nv * F), gl.STATIC_DRAW); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ib.subarray(0, ni), gl.STATIC_DRAW);
   for (const t of [inkT, washT]) if (t) gl.deleteTexture(t); for (const f of [inkF, washF, msaa]) if (f) gl.deleteFramebuffer(f); if (msT) gl.deleteRenderbuffer(msT);
@@ -211,14 +211,14 @@ function layout() {
 let flood = 0, floodTo = 0, dim = 0, dimTo = 0, G = Kit.still || Kit.reduce.matches ? 2 : 0, GTo = 2, ek = 0, ekTo = 0, home = true, from = [.5, .35], lx = .5, ly = .3, embT = null, embFn = null; const doc = document.documentElement;
 const ec = document.createElement('canvas'), ex = ec.getContext('2d', { willReadFrequently: false });
 function paintEmboss() {
-  if (!gl || !embFn) return; const w = innerWidth, h = innerHeight, k = min(1, 1400 / w); ec.width = Math.round(w * k); ec.height = Math.round(h * k); ex.setTransform(1, 0, 0, 1, 0, 0); ex.fillStyle = '#000'; ex.fillRect(0, 0, ec.width, ec.height); ex.setTransform(k, 0, 0, k, 0, 0); ex.fillStyle = ex.strokeStyle = '#fff'; embFn(ex, w, h);
+  if (!gl || !embFn) return; const w = innerWidth, h = Kit.H, k = min(1, 1400 / w); ec.width = Math.round(w * k); ec.height = Math.round(h * k); ex.setTransform(1, 0, 0, 1, 0, 0); ex.fillStyle = '#000'; ex.fillRect(0, 0, ec.width, ec.height); ex.setTransform(k, 0, 0, k, 0, 0); ex.fillStyle = ex.strokeStyle = '#fff'; embFn(ex, w, h);
   if (!embT) embT = Kit.tex(gl, 1, 1); gl.bindTexture(gl.TEXTURE_2D, embT); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, ec); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
 }
 function draw(T, dt) {
   Kit.ease(dt, 4); const p = Kit.ptr, red = Kit.reduce.matches, now = red || Kit.still; const sp = now ? 1 : 1 - exp(-dt * (floodTo > flood ? 1.35 : 2.9)); flood += (floodTo - flood) * sp; if (abs(floodTo - flood) < .002) flood = floodTo; dim += (dimTo - dim) * (now ? 1 : 1 - exp(-dt * 1.9)); ek += (ekTo - ek) * (now ? 1 : 1 - exp(-dt * (ekTo ? 1.3 : 4)));
   if (now) G = GTo; else if (G < GTo) G = min(GTo, G + dt * (T < 7 && !Plate.moved ? .182 : .55)); else if (G > GTo) G = max(GTo, min(G, 1.05) - dt * 1.15);
   const wander = p.seen ? 0 : p.idle; const tx = mix(p.x, .5 + .37 * sin(T * .083 + 1.1), wander), ty = mix(p.y, .50 + .33 * sin(T * .117 + .4), wander); lx = red ? (p.last ? p.tx : .73) : tx; ly = red ? (p.last ? p.ty : .74) : ty; if (Kit.q.has('lx')) { lx = +Kit.q.get('lx'); ly = +Kit.q.get('ly'); }
-  const vis = cl((G - .75) * 2), rad = (E.port ? .115 : .165) * vis * (1 + .03 * sin(T * .7)) * (floodTo ? 1 - flood : 1) * (home ? 1 : 0), R = [W, 1000], w = innerWidth, h = innerHeight;
+  const vis = cl((G - .75) * 2), rad = (E.port ? .115 : .165) * vis * (1 + .03 * sin(T * .7)) * (floodTo ? 1 - flood : 1) * (home ? 1 : 0), R = [W, 1000], w = innerWidth, h = Kit.H;
   const fr = (flood * (w / h + 1.6) - .35) * h, near = flood > .02 && fr > rad * h; night.style.setProperty('--x', (near ? from[0] : lx) * w + 'px'); night.style.setProperty('--y', (near ? from[1] : ly) * h + 'px'); night.style.setProperty('--r', max(0, near ? fr : rad * h * .98) + 'px');
   if (!ready) return;
   gl.bindVertexArray(vao); gl.useProgram(P1.p); const u = P1.u; gl.uniform2f(u.R, ...R); gl.uniform1f(u.px, ph / 1000); gl.uniform1f(u.T, red ? 0 : T); const a = red ? .8 : T * .11; gl.uniform3f(u.L, cos(a) * .5 - .25, -.55 + .2 * sin(a * 1.3), .62); gl.uniform2f(u.Lp, (lx - .5) * W, ly * 1000); gl.uniform3fv(u.wash, WASH); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);

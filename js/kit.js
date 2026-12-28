@@ -3,7 +3,9 @@ window.Kit = (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const q = new URLSearchParams(location.search);
   const still = q.has('still');               // used to capture poster frames
-  const K = { reduce, still, q, scale: 1, rescale: null };
+  const K = { reduce, still, q, scale: 1, rescale: null, H: innerHeight };
+  // the sheet's height: the window, less any strip the host's badge needs at the foot of a small screen (see --badge in site.css)
+  K.measure = () => K.H = innerHeight - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--badge')) || 0);
 
   K.program = (gl, vs, fs) => {
     const p = gl.createProgram();
@@ -35,8 +37,8 @@ window.Kit = (() => {
 
   // pointer, eased. `idle` rises when nobody is moving, so the piece can wander by itself.
   K.ptr = { x: .5, y: .5, tx: .5, ty: .5, idle: 1, seen: false };
-  addEventListener('pointermove', e => { const p = K.ptr; p.tx = e.clientX / innerWidth; p.ty = e.clientY / innerHeight; p.last = performance.now(); p.seen = e.pointerType === 'mouse'; }, { passive: true });
-  addEventListener('pointerdown', e => { const p = K.ptr; p.tx = e.clientX / innerWidth; p.ty = e.clientY / innerHeight; p.last = performance.now(); }, { passive: true });
+  addEventListener('pointermove', e => { const p = K.ptr; p.tx = e.clientX / innerWidth; p.ty = e.clientY / K.H; p.last = performance.now(); p.seen = e.pointerType === 'mouse'; }, { passive: true });
+  addEventListener('pointerdown', e => { const p = K.ptr; p.tx = e.clientX / innerWidth; p.ty = e.clientY / K.H; p.last = performance.now(); }, { passive: true });
   K.ease = (dt, k = 3) => { const p = K.ptr, a = 1 - Math.exp(-dt * k); p.x += (p.tx - p.x) * a; p.y += (p.ty - p.y) * a; const t = p.last && performance.now() - p.last < 4000 ? 0 : 1; p.idle += (t - p.idle) * (1 - Math.exp(-dt * .9)); };
 
   // frame loop: pauses when hidden, draws single frames under reduced motion
