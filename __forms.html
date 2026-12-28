@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Inquiry form fields</title></head>
+<body>
+<!-- Not a page for visitors. Netlify reads this list when the site is published, so it knows which inquiry fields to accept.
+     The names must match the fields sent by js/site.js. -->
+<form name="inquiry" method="POST" data-netlify="true" netlify-honeypot="website" hidden>
+  <input type="hidden" name="form-name" value="inquiry">
+  <input type="hidden" name="subject">
+  <input type="text" name="name">
+  <input type="email" name="email">
+  <input type="text" name="type">
+  <input type="text" name="organization">
+  <input type="date" name="date">
+  <input type="text" name="location">
+  <input type="text" name="budget">
+  <textarea name="message"></textarea>
+  <input type="text" name="website">
+</form>
+</body>
+</html>

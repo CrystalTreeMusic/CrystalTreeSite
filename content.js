@@ -180,7 +180,10 @@ window.SITE = {
   },
 
   /* ---- Contact ------------------------------------------------------------
+     inquiryDelivery: "netlify" sends inquiries through Netlify, which emails
+     them to you. "resend" uses your own Resend account instead (see README).
      event: true makes the date, place and budget fields appear.                */
+  inquiryDelivery: "netlify",
   inquiries: [
     { label: "DJ performance",                 event: true },
     { label: "Festival booking",               event: true },

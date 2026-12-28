@@ -91,20 +91,19 @@ Use `sizes` in place of `link`. A size with `stock: 0` is crossed out.
 
 You need a free GitHub account, which stores the files, and a host, which serves them.
 
-1. On github.com, create a new private repository. Choose **uploading an existing file** and drag in everything inside this folder.
+1. On github.com, create a new public repository. Netlify's free plan needs it to be public for updates to go through, and nothing in here is secret. Choose **uploading an existing file** and drag in everything inside this folder.
 2. On netlify.com or vercel.com, sign in with GitHub, add a new project and pick that repository. Leave the build settings empty and deploy.
 3. From then on, edit `content.js` on github.com with the pencil button and press **Commit**. The site updates in about a minute, and you can do it from your phone.
 
-### Connect the booking form to your email
+### Where booking inquiries go
 
-1. Create an account at resend.com **using CrystalTreeMusic@gmail.com**, so inquiries can reach you. Make an API key.
-2. In your host's project settings, find **Environment variables** and add:
-   - `RESEND_API_KEY`: the key
-   - `BOOKING_EMAIL`: `CrystalTreeMusic@gmail.com`
-3. Deploy again, then send yourself a test from the Contact page.
-4. When you have a domain, verify it in Resend and add `FROM_EMAIL`, for example `Crystal Tree <website@crystaltreemusic.com>`. Until then, Resend only delivers to the address you signed up with.
+On Netlify, inquiries from the Contact page are handled by Netlify Forms. It is free, filters spam, keeps a copy of every inquiry and emails each one to you. Press Reply in that email to answer the person directly.
 
-Never put the API key in `content.js` or any other file here. Everyone can read those.
+- To read past inquiries, open your project on netlify.com and choose **Forms**. Look in the spam list there now and then, in case a real one was caught.
+- To change which address gets the emails, go to **Forms**, then **Submission notifications**.
+- The settings are in your Netlify account, so nothing private is stored in these files.
+
+If you ever move to another host, set `inquiryDelivery: "resend"` in `content.js`, make a free account at resend.com with your booking address, and add two **Environment variables** at the new host: `RESEND_API_KEY` and `BOOKING_EMAIL`. Never put the key in `content.js` or any other file here. Everyone can read those.
 
 ### Buy and connect your domain
 
@@ -119,12 +118,12 @@ Never put the API key in `content.js` or any other file here. Everyone can read 
 | --- | --- | --- |
 | Netlify Free | $0 | Commercial sites are allowed. 300 credits a month; each published change uses 15, so about 20 updates at most. |
 | Vercel | $20 a month | The free plan is for non-commercial projects, so a site that takes bookings and sells merch needs Pro. |
-| Resend Free | $0 | 3,000 emails a month, 100 a day. |
+| Netlify Personal, optional | $9 a month | Removes the "Powered by Netlify" badge that the free plan shows in the corner. |
 | Domain at Porkbun | about $12 a year for a .com | The renewal price is the same as the first year. |
 | Printful Quick Store | $0 | Printful takes the product and shipping cost out of each sale. |
 | Shopify, later and optional | $29 to $39 a month | Only if you outgrow the Quick Store. |
 
-Recommended: **Netlify Free, Resend Free, a Printful Quick Store and a domain**, so about $12 a year. The project is set up for both hosts. Prices checked December 2026.
+Recommended: **Netlify Free, a Printful Quick Store and a domain**, so about $12 a year. The project is set up for both hosts. Prices checked December 2026.
 
 ## How it is built
 
@@ -132,5 +131,6 @@ Plain HTML, CSS and JavaScript with one small server function, and no packages t
 
 - `index.html`, `css/site.css`: page and styles
 - `js/plate.js`: the engraving (WebGL 2). `js/site.js`: pages, music, merch, form
-- `server/contact.mjs`: checks inquiries, blocks spam and emails them. `api/` and `netlify/` connect it to each host
+- `__forms.html`: tells Netlify which inquiry fields to accept
+- `server/contact.mjs`: the alternative for other hosts, which checks inquiries and emails them through Resend. `api/` and `netlify/` connect it to each host
 - Music players load only when someone presses play. There is never more than one, and nothing plays by itself.

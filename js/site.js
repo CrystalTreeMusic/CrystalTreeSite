@@ -128,12 +128,18 @@ function pick(r, user) {
   const check = n => { const v = val(n), m = { type: !v && 'Choose what this is about.', name: !v && 'Enter your name.', email: !v ? 'Enter your email address.' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) && 'This email address looks incomplete.', date: isEvent() && (!v ? 'Choose the event date.' : v < today() && 'Choose a date that has not passed.'), location: isEvent() && !v && 'Enter the city or venue.', message: !v ? 'Write a short message.' : v.length < 10 && 'Add a little more detail.' }[n] || ''; err(n, m); return !m; };
   for (const n of ['name', 'email', 'date', 'location', 'message']) { F.elements[n].addEventListener('blur', () => { if (val(n)) check(n); }); F.elements[n].addEventListener('input', () => { if ($('#e-' + n).textContent) check(n); }); }
   const say = (m, bad) => { const s = $('#status'); s.className = 'status' + (bad ? ' bad' : ''); s.replaceChildren(...[].concat(m)); }, direct = () => S.bookingEmail ? [' You can also write to ', el('a', { href: 'mailto:' + S.bookingEmail }, S.bookingEmail), '.'] : [];
+  // Netlify's own form service: the field names are listed in __forms.html, and the subject becomes the subject of the email
+  const forNetlify = d => { const { elapsed, ...f } = d; return new URLSearchParams({ 'form-name': 'inquiry', subject: `${d.type}: ${d.name}${d.location ? `, ${d.location}` : ''}`.slice(0, 180), ...f }).toString(); };
   F.addEventListener('submit', async e => {
     e.preventDefault(); if (busy) return; const bad = ['type', 'name', 'email', 'date', 'location', 'message'].filter(n => !check(n)); if (bad.length) { say('Check the fields marked above.', true); (bad[0] === 'type' ? $('#k-0') : F.elements[bad[0]]).focus(); return; }
     if (S.preview) { say('Everything is filled in correctly. This preview cannot send messages; the live site delivers them to your inbox.'); return; }
     const data = Object.fromEntries(['type', 'name', 'email', 'organization', 'message', 'website'].map(n => [n, val(n)])); if (isEvent()) for (const n of ['date', 'location', 'budget']) data[n] = val(n); data.elapsed = now() - opened;
     busy = true; $('#send').disabled = true; $('#send').textContent = 'Sending'; say('');
-    try { const c = new AbortController(), t = setTimeout(() => c.abort(), 20000), r = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data), signal: c.signal }); clearTimeout(t); const j = await r.json().catch(() => ({}));
+    try { const c = new AbortController(), t = setTimeout(() => c.abort(), 20000), viaNetlify = S.inquiryDelivery !== 'resend';
+      const r = await (viaNetlify
+        ? fetch('/__forms.html', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: forNetlify(data), signal: c.signal })
+        : fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data), signal: c.signal }));
+      clearTimeout(t); const j = viaNetlify ? { ok: r.ok } : await r.json().catch(() => ({}));
       if (r.ok && j.ok) { F.hidden = true; const d = $('#sent'); $('p', d).textContent = `Thank you, ${data.name}. The reply will come to ${data.email}.`; d.hidden = false; $('h2', d).focus(); F.reset(); $('#event').hidden = true; say(''); }
       else { for (const [n, m] of Object.entries(j.fields || {})) if ($('#e-' + n)) err(n, m); say([j.error || 'Your message was not sent.', ...direct()], true); }
     } catch { say(['Your message was not sent. Check your connection and try again.', ...direct()], true); }
