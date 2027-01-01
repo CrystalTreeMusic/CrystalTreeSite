@@ -32,6 +32,20 @@ window.SITE = {
   featured: "Frequencies",                          // the record that is out of its sleeve when the page opens
   releases: [
     {
+      title: "Need a Chop",
+      type: "Single",
+      date: "December 30, 2026",
+      length: "3:54",
+      explicit: true,
+      cover: "images/covers/need-a-chop.webp",
+      note: "",
+      soundcloud: "https://soundcloud.com/crystal_tree/need-a-chop",
+      spotify: "https://open.spotify.com/album/7wVIT6QbQFvu2p9BLxEu4I",
+      apple: "https://music.apple.com/us/album/need-a-chop-single/6850870309",
+      bandcamp: "",
+      youtube: "https://www.youtube.com/watch?v=HQLBxoQY-e8",
+    },
+    {
       title: "Rose",
       type: "Remix",
       date: "November 2026",
@@ -177,6 +191,31 @@ window.SITE = {
           { file: "images/merch/jacket-worn.webp", label: "Black, worn" },
         ],
         link: "https://crystaltreemusic.printful.me/product/crystal-tree-wind-jacket-champion",
+        soldOut: false,
+      },
+      {
+        name: "CT Wind Jacket",
+        kind: "Champion, S to 2XL",
+        price: 56.50,
+        from: true,                                   // 2XL costs more
+        note: "The packable half-zip in gold, with a hood and a front pocket. Emblem embroidered in black on the chest.",
+        images: [
+          { file: "images/merch/jacket-gold.webp",      label: "Gold" },
+          { file: "images/merch/jacket-gold-back.webp", label: "Gold, back" },
+          { file: "images/merch/jacket-gold-worn.webp", label: "Gold, worn" },
+        ],
+        link: "https://crystaltreemusic.printful.me/product/ct-wind-jacket-champion",
+        soldOut: false,
+      },
+      {
+        name: "CT Beanie",
+        kind: "One size",
+        price: 21,
+        note: "Double-layer ribbed knit with a cuff. Emblem embroidered in black on the front.",
+        images: [
+          { file: "images/merch/beanie-olive.webp", label: "Olive" },
+        ],
+        link: "https://crystaltreemusic.printful.me/product/ct-beanie",
         soldOut: false,
       },
       {
