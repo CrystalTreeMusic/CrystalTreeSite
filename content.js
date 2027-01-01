@@ -29,7 +29,7 @@ window.SITE = {
      Newest first. To add a release: copy one whole { ... }, block, paste it at
      the top of the list, and change the details. Put the cover (square, 1200px
      or larger) in images/covers. Any link can be "" if you don't have it.      */
-  featured: "Frequencies",                          // the record that is out of its sleeve when the page opens
+  featured: "Need a Chop",                          // the record that is out of its sleeve when the page opens
   releases: [
     {
       title: "Need a Chop",
